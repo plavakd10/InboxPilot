@@ -4,3 +4,5 @@ pytest
 httpx
 openai
 pydantic-settings
+sqlalchemy
+"psycopg[binary]"
