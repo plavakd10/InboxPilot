@@ -1,5 +1,6 @@
 from typing import Literal
-
+from datetime import datetime
+from pydantic import ConfigDict
 from pydantic import BaseModel, Field
 
 class EmailRequest(BaseModel):
@@ -13,3 +14,9 @@ class EmailTriageResponse(BaseModel):
     priority: Literal["high","normal"]
     summary: str
             
+class EmailTriageRecordResponse(EmailTriageResponse):
+    id: int
+    created_at: datetime
+    
+    model_config = ConfigDict(from_attributes=True)
+                
