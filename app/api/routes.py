@@ -1,4 +1,4 @@
-
+from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -76,14 +76,28 @@ def triage_email(
 def get_emails(
     db: Session = Depends(get_db),
     limit: int = Query(default=20,ge=1,le=100),
-    offset: int = Query(default=0,ge=0)
+    offset: int = Query(default=0,ge=0),
+    category: Literal["work","personal"] | None = None,
+    priority: Literal["high","normal"] | None = None,
 ):
+    statement = select(Email)
+    
+    if category is not None:
+        statement = statement.where(
+            Email.category == category
+        )
+        
+    if priority is not None:
+        statement = statement.where(
+            Email.priority == priority
+        )
+        
     statement = (
-        select(Email)
+        statement
         .order_by(Email.created_at.desc(), Email.id.desc())
         .limit(limit)
         .offset(offset)
-    )
+    )    
     
     emails = db.scalars(statement).all()
     return emails
